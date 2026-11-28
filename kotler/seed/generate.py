@@ -81,8 +81,9 @@ def _fmt(dt: datetime | None) -> str | None:
 
 class DatasetGenerator:
     def __init__(self, n_customers: int = 1500, months: int = 12, seed: int = 42,
-                 end_date: datetime | None = None):
+                 end_date: datetime | None = None, catalog_name: str | None = None):
         self.rng = random.Random(seed)
+        self.catalog_name = catalog_name or config.catalog_choice()
         self.fake = Faker("en_IN")
         self.fake.seed_instance(seed)
         self.n_customers = n_customers
@@ -110,14 +111,27 @@ class DatasetGenerator:
             for offset in self.rng.sample(range(0, 60), k=6):
                 self.pincodes.append((str(base + offset), city, state, tier))
 
+    def _catalog(self) -> list[tuple]:
+        """(name, category, skin_types, concerns, key_ingredients, price, mrp, size, description, image, brand, source)"""
+        if self.catalog_name == "real":
+            from kotler.seed import obf
+            real = obf.load()
+            if real:      # real products from Open Beauty Facts; prices are demo values (see obf.py)
+                return [(p["name"], p["category"], ",".join(p["skin_types"]), ",".join(p["concerns"]),
+                         ", ".join(p["key_ingredients"]), p["price"], p["mrp"], p["size"], p["description"],
+                         p["image_url"], p["brand"], p["source_url"]) for p in real]
+        return [(*row, image_url(row[0]), None, None) for row in catalog.PRODUCTS]
+
     def _make_products(self):
-        for i, (name, cat, skins, concerns, ingr, price, mrp, size, desc) in enumerate(catalog.PRODUCTS, 1):
+        for i, (name, cat, skins, concerns, ingr, price, mrp, size, desc, img, brand, source) in \
+                enumerate(self._catalog(), 1):
             self.products.append(dict(
                 id=i, sku=f"KTL-{cat[:3].upper()}-{i:03d}", name=name, category=cat,
                 skin_types=skins, concerns=concerns, key_ingredients=ingr, description=desc,
                 price=float(price), mrp=float(mrp), size=size,
                 stock=self.rng.choice([0, 4, 8]) if self.rng.random() < 0.1 else self.rng.randint(20, 400),
-                rating=round(self.rng.uniform(3.8, 4.8), 1), is_active=1, image_url=image_url(name),
+                rating=round(self.rng.uniform(3.8, 4.8), 1), is_active=1, image_url=img, brand=brand,
+                source_url=source,
             ))
 
     def _make_customers(self):
@@ -368,9 +382,9 @@ class DatasetGenerator:
             conn.executemany("INSERT INTO pincodes VALUES (?,?,?,?)", self.pincodes)
             conn.executemany(
                 "INSERT INTO products (id, sku, name, category, skin_types, concerns, key_ingredients,"
-                " description, price, mrp, size, stock, rating, is_active, image_url) VALUES (:id, :sku, :name,"
-                " :category, :skin_types, :concerns, :key_ingredients, :description, :price, :mrp,"
-                " :size, :stock, :rating, :is_active, :image_url)", self.products)
+                " description, price, mrp, size, stock, rating, is_active, image_url, brand, source_url) VALUES"
+                " (:id, :sku, :name, :category, :skin_types, :concerns, :key_ingredients, :description, :price, :mrp,"
+                " :size, :stock, :rating, :is_active, :image_url, :brand, :source_url)", self.products)
             conn.executemany(
                 "INSERT INTO customers (id, name, phone, email, city, state, pincode, skin_type,"
                 " preferred_language, acquisition_channel, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
@@ -395,8 +409,9 @@ class DatasetGenerator:
         return path
 
 
-def generate(n_customers=1500, months=12, seed=42, end_date=None, db_path=None) -> Path:
-    return DatasetGenerator(n_customers, months, seed, end_date).build().save(db_path)
+def generate(n_customers=1500, months=12, seed=42, end_date=None, db_path=None, catalog_name=None) -> Path:
+    """catalog_name: "real" (Open Beauty Facts products and photos) or "demo"; default from KOTLER_CATALOG."""
+    return DatasetGenerator(n_customers, months, seed, end_date, catalog_name).build().save(db_path)
 
 
 def main():
@@ -405,8 +420,10 @@ def main():
     ap.add_argument("--months", type=int, default=12)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--db", type=str, default=None, help="output path (default: data/kotler.db)")
+    ap.add_argument("--catalog", choices=["real", "demo"], default=None,
+                    help="real = Open Beauty Facts products and photos (default), demo = hand-written catalogue")
     args = ap.parse_args()
-    path = generate(args.customers, args.months, args.seed, db_path=args.db)
+    path = generate(args.customers, args.months, args.seed, db_path=args.db, catalog_name=args.catalog)
     with db.get_conn(path) as conn:
         counts = {t: conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
                   for t in ("products", "customers", "orders", "order_items", "support_tickets")}

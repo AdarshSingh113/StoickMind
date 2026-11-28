@@ -101,7 +101,7 @@ FALLBACK["segment"] = FALLBACK["win_back"]
 OFFER_LINE = {"en": " Use code {code} for {discount} off (valid 7 days).",
               "hinglish": " Code {code} lagaiye aur paaiye {discount} off (7 din ke liye)."}
 
-PROMPT = """You write WhatsApp marketing messages for Glow & Co., an Indian skincare brand.
+PROMPT = """You write WhatsApp marketing messages for Glow & Co., an Indian online skincare store.
 Campaign goal: {goal}
 Offer: {offer}
 

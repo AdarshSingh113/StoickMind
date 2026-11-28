@@ -271,8 +271,8 @@ DEMO = [
         ("in", "Great, thanks!", None)]),
     ("telegram", "demo-552100002", None, "kavya", 0, "ai", [
         ("in", "oily skin ke liye koi achha face wash batao", None),
-        ("out", "Oily skin ke liye *Neem & Tea Tree Oil-Control Face Wash* best rahega: oil control karta hai aur "
-                "pores clean rakhta hai. Saath mein *10% Niacinamide + Zinc Serum* bhi le sakte ho.", "kavya"),
+        ("out", "Oily skin ke liye *{wash}* best rahega: oil control karta hai aur "
+                "pores clean rakhta hai. Saath mein *{serum}* bhi le sakte ho.", "kavya"),
         ("in", "serum ka price kya hai?", None)]),
     ("whatsapp", "demo-919812300003", None, "asha", 1, "ai", [
         ("in", "The moisturizer gave me a rash on my cheeks. I'm really upset.", None),
@@ -305,6 +305,11 @@ def load_demo() -> dict:
     cust = db.query_df("""SELECT c.id, c.name, (SELECT order_number FROM orders o WHERE o.customer_id = c.id
                                                 ORDER BY created_at DESC LIMIT 1) AS order_number
                           FROM customers c ORDER BY c.id LIMIT 5""").to_dict("records")
+    def pick(category: str) -> str:   # real products from whatever catalogue is loaded
+        row = db.query_one("SELECT name FROM products WHERE category = ? AND is_active = 1 AND stock > 0 "
+                           "ORDER BY (skin_types LIKE '%oily%') DESC, rating DESC LIMIT 1", (category,))
+        return row["name"] if row else category.replace("_", " ")
+    names = {"wash": pick("face_wash"), "serum": pick("serum")}
     with db.get_conn() as conn:
         conn.execute("DELETE FROM channel_events WHERE external_id LIKE 'demo-%'")
         conn.execute("DELETE FROM channel_users WHERE external_id LIKE 'demo-%'")
@@ -312,7 +317,8 @@ def load_demo() -> dict:
         for i, (ch, ext, name, agent, needs, handler, msgs) in enumerate(DEMO):
             t = base + timedelta(minutes=17 * i)
             c = cust[i] if ch != "web" and i < len(cust) else None
-            fill = {"first": c["name"].split()[0] if c else "there", "order": (c or {}).get("order_number") or "KTL-100001"}
+            fill = {"first": c["name"].split()[0] if c else "there", "order": (c or {}).get("order_number") or "KTL-100001",
+                    **names}
             conn.execute("INSERT INTO channel_users (channel, external_id, display_name, customer_id, agent_slug, "
                          "handler, needs_human, last_inbound_at, created_at, escalated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
                          (ch, ext, c["name"] if c else name, c["id"] if c else None, agent, handler, needs,

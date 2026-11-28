@@ -85,7 +85,7 @@ def assist(llm, action: str, channel: str, external_id: str, draft: str = "") ->
         context = convo
     elif action == "suggest":
         context = f"{_customer_facts(session.get('customer_id'))}\n\nStore policies:\n{_policies(last_customer)}"
-        prompt = (f"You help a customer-care team member at Glow & Co. (Indian skincare brand) write their next reply.\n"
+        prompt = (f"You help a customer-care team member at Glow & Co. (Indian online skincare store) write their next reply.\n"
                   f"{context}\n\nConversation:\n{convo}\n\n"
                   f"Write the team member's next message to the customer: warm, clear, at most 70 words, in "
                   f"{LANG_NAME.get(lang, 'English')}. Use ONLY the facts above: never invent order details, prices, "

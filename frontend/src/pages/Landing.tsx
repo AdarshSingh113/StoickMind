@@ -68,11 +68,11 @@ const MODULES: Module[] = [
       "Reply in the customer's language: English, Hinglish or Hindi."],
     preview: <Phone name="Glow & Co." sub="Shopping assistant · online" msgs={[
       { from: "me", text: "oily skin ke liye koi achha face wash batao" },
-      { from: "bot", text: "Oily skin ke liye Neem & Tea Tree Oil-Control Face Wash best rahega: oil control karta hai aur pores clean rakhta hai." },
+      { from: "bot", text: "Oily skin ke liye Himalaya Purifying Neem Face Wash best rahega: oil control karta hai aur pores clean rakhta hai." },
       { from: "me", text: "aur serum?" },
-      { from: "bot", text: "Salicylic Acid 2% Acne Serum saath mein lo. Dono milake routine complete ho jayega ✨" }]}
-      cards={[{ slug: "neem-tea-tree-oil-control-face-wash", name: "Neem & Tea Tree Oil-Control Face Wash", price: 299 },
-        { slug: "salicylic-acid-2-acne-serum", name: "Salicylic Acid 2% Acne Serum", price: 499 }]} /> },
+      { from: "bot", text: "The Derma Co Sali-cinamide Anti-acne Serum saath mein lo. Dono milake routine complete ho jayega ✨" }]}
+      cards={[{ slug: "obf/obf-8901138511784", name: "Himalaya Purifying Neem Face Wash", price: 199 },
+        { slug: "obf/obf-8904417306521", name: "The Derma Co Sali-cinamide Anti-acne Serum", price: 549 }]} /> },
   { key: "quiz", label: ["Skin", "Quiz"], icon: Wand2, title: "Ira runs a guided skin quiz",
     context: ["Ask one question at a time: feel by noon, concern, sensitivity, budget.",
       "Save the skin profile so every agent remembers it.", "End with a routine of in-stock products."],
@@ -109,7 +109,7 @@ const MODULES: Module[] = [
     context: ["Prices and discounts come from placeholders, never typed by the AI.", "15% discount cap, 7-day frequency cap.",
       "Uplift, significance and ROI vs a control group."],
     preview: <Phone name="Glow & Co." sub="WhatsApp · campaign" msgs={[
-      { from: "bot", text: "Hi Neha! Your Vitamin C Brightening Face Wash should be running low by now. Restock today and keep that glow going ✨ Use code KTL710 for 10% off." }]}
+      { from: "bot", text: "Hi Neha! Your Mamaearth Rice Dewy Bright Face Wash should be running low by now. Restock today and keep that glow going ✨ Use code KTL710 for 10% off." }]}
       chips={["Shop now", "Stop offers"]} /> },
   { key: "inbox", label: ["Omnichannel", "Inbox"], icon: Inbox, title: "WhatsApp, Telegram and your website in one inbox",
     context: ["New messages appear live, tagged by topic. Take over any chat: the AI goes quiet until you hand it back.",
@@ -152,8 +152,9 @@ const GUARDS = [
 // Real results: real-Gemini eval suites (kotler/evals) and the pytest suite that runs in CI.
 const PROOF = [["26/26", "shopping-agent evals"], ["14/14", "helpdesk evals"], ["12/12", "data questions answered"],
   ["350+", "automated tests in CI"], ["₹0", "to run on free tiers"]];
-const SHELF = ["neem-tea-tree-oil-control-face-wash", "15-vitamin-c-glow-serum", "ceramide-barrier-repair-cream", "ultra-light-gel-sunscreen-spf-50-pa",
-  "salicylic-acid-2-acne-serum", "green-tea-pore-minimizing-toner", "hyaluronic-acid-hydration-serum", "beetroot-tinted-lip-balm"];
+// Real products and photos from Open Beauty Facts (credited in the footer and kotler/seed/data/ATTRIBUTION.md).
+const SHELF = ["obf/obf-8901138511784", "obf/obf-3606000537750", "obf/obf-3605970360757", "obf/obf-0070501113424",
+  "obf/obf-8904417306521", "obf/obf-8906118414215", "obf/obf-3606000560833", "obf/obf-8714100597347"];
 const FOOTER: [string, [string, string | null][]][] = [
   ["Product", [["Omnichannel inbox", "/app/inbox"], ["Agent Studio", "/app/studio"], ["Campaigns", "/app/campaigns"], ["AI performance", "/app/performance"]]],
   ["Try it", [["Demo store + chat", "/store"], ["Open the dashboard", "/app"], ["Sign in", "/login"]]],
@@ -308,7 +309,9 @@ export function Landing() {
                 <li key={label}>{href ? <a href={href} className="hover:text-primary">{label}</a> : label}</li>))}</ul></div>))}
         </div>
         <div className="border-t border-white/10"><div className="mx-auto max-w-7xl px-5 py-5 text-[12.5px] opacity-60">
-          No real customers, payments or deliveries. Product images are illustrations.</div></div>
+          No real customers, payments or deliveries. Real products and photos from{" "}
+          <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">Open Beauty Facts</a>{" "}
+          contributors (data ODbL, photos CC BY-SA); prices are demo values. Not affiliated with any brand shown.</div></div>
       </footer>
     </div>
   );

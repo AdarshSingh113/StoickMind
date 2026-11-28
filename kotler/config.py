@@ -13,6 +13,14 @@ DB_PATH = Path(os.environ.get("KOTLER_DB_PATH", DATA_DIR / "kotler.db"))
 # Brand we simulate. Phase 2+ prompts use this.
 BRAND_NAME = os.environ.get("KOTLER_BRAND_NAME", "Glow & Co.")
 
+
+def catalog_choice() -> str:
+    """Which product catalogue a new database gets:
+    "real" = real skincare products and photos from Open Beauty Facts (kotler/seed/obf.py), the default;
+    "demo" = the small hand-written catalogue with drawn packshots (the test suite uses it: its tests check
+    specific products). Read when the database is generated, so tests can switch it per session."""
+    return os.environ.get("KOTLER_CATALOG", "real")
+
 # Shipping rule used by the generator and (later) the agents.
 FREE_SHIPPING_THRESHOLD = 499.0
 SHIPPING_FEE = 49.0

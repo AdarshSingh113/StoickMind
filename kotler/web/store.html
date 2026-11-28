@@ -32,6 +32,10 @@
   .ask { background:#fff; color:var(--ink); border:1px solid var(--line); }
   .ask:hover { border-color:var(--brand); color:var(--brand); }
   .note { max-width:1180px; margin:0 auto 40px; padding:0 16px; color:var(--muted); font-size:.85rem; }
+  .note a { color:inherit; }
+  .src { float:right; font-weight:500; text-transform:none; letter-spacing:0; color:var(--muted); text-decoration:none; }
+  .src:hover { color:var(--brand); text-decoration:underline; }
+  .p img { object-fit:contain; background:#fff; }
 </style>
 </head>
 <body>
@@ -42,7 +46,7 @@
   <p>Not sure what to buy? Ask our assistant: tap the chat bubble, or "Ask" on any product. It answers in English or Hinglish.</p>
 </section>
 <div class="grid">{{PRODUCTS}}</div>
-<p class="note">Demo data only. Product images are illustrations. The assistant uses Kotler AI agents with this store's real catalogue and policies.</p>
+<p class="note">{{NOTE}} No real payments or deliveries. The assistant uses Kotler AI agents with this store's catalogue and policies.</p>
 <script src="/widget.js" defer></script>
 <script>
   document.addEventListener("click", function (e) {

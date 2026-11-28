@@ -31,7 +31,9 @@ CREATE TABLE IF NOT EXISTS products (
     stock        INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
     rating       REAL NOT NULL DEFAULT 0,
     is_active    INTEGER NOT NULL DEFAULT 1,
-    image_url    TEXT                       -- packshot served by the API, e.g. /media/products/<slug>.jpg
+    image_url    TEXT,                      -- packshot served by the API, e.g. /media/products/<slug>.jpg
+    brand        TEXT,                      -- real catalogue: the product's brand
+    source_url   TEXT                       -- real catalogue: where the data and photo come from (credit)
 );
 
 CREATE TABLE IF NOT EXISTS customers (

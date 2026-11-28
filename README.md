@@ -10,7 +10,9 @@ over to a person when it matters. Machine learning scores every customer (churn,
 retention campaigns are A/B tested against a holdout; a listening agent reads what people say about the brand and
 the market on YouTube, Bluesky and in the news; every AI call is traced, measured and priced.
 
-It runs on a simulated skincare brand, *Glow & Co.*: 1,500 customers, ~3,700 orders, 36 products.
+It runs on a demo online skincare store, *Glow & Co.*, selling **69 real products from 48 brands** (CeraVe,
+La Roche-Posay, Himalaya, Mamaearth, The Derma Co, Plum, Nivea…) with their real ingredient lists and photos from
+[Open Beauty Facts](https://world.openbeautyfacts.org), to 1,500 simulated customers (~3,700 simulated orders).
 
 > A learning and portfolio project inspired by AI commerce platforms such as BIK.ai. Not affiliated with any company.
 > Demo data only: no real customers, payments or deliveries.
@@ -45,7 +47,9 @@ All taken from the running app with real Gemini answers (nothing mocked).
 ## Features
 
 ### Sell
-- **Kavya, the shopping agent:** recommends from the real catalogue (search, compare, build a routine within a budget).
+- **A real catalogue:** 69 real skincare products with real photos, imported and cleaned from Open Beauty Facts by
+  `python -m kotler.seed.obf`. Skin types and concerns are derived from each ingredient list; prices are demo values.
+- **Kavya, the shopping agent:** recommends from the catalogue (search, compare, build a routine within a budget).
   Understands "500 ke andar" and "daane". Prices come only from tool results.
 - **Ira, the skin quiz:** one question at a time, saves the skin profile, ends with an in-stock routine.
 - **Product cards everywhere:** photo, price, rating and Buy button in the website chat, inbox, Telegram and WhatsApp.
@@ -250,6 +254,7 @@ Secrets come from environment variables (or the git-ignored `.streamlit/secrets.
 | `KOTLER_LLM_PROVIDER`, `KOTLER_LLM_BASE_URL`, `KOTLER_LLM_API_KEY` | optional: any OpenAI-compatible provider (Groq, Ollama, ...) |
 | `YOUTUBE_API_KEY` | social listening on YouTube: a free key from Google Cloud with **YouTube Data API v3** enabled (Bluesky and Google News need no key) |
 | `KOTLER_LISTENING_SCHEDULER` | `off` stops the server's listening schedule (it only scans when "every N hours" is set on the page) |
+| `KOTLER_CATALOG` | `real` (default: Open Beauty Facts products and photos) or `demo` (the small hand-written catalogue the tests use) |
 | `KOTLER_DB_PATH` | where the SQLite file lives (default `data/kotler.db`) |
 
 ---
@@ -307,7 +312,8 @@ kotler/
   obs/            tracing, metrics and cost, conversation analytics, eval history, business impact
   evals/          real-model evaluation suites
   listening/      social listening: watch terms, YouTube / Bluesky / Google News sources, labels, insights, schedule
-  seed/           catalogue, data generator with planted patterns, product image catalogue
+  seed/           real catalogue importer (obf.py) + data/ (real_catalog.json, credits), demo catalogue,
+                  data generator with planted patterns
   web/            chat widget, demo store, checkout, product images (media/)
   store.py        demo checkout and signed AI attribution
   server.py       FastAPI app: webhooks, chat API, store, serves the React app
@@ -351,13 +357,15 @@ Every phase has a write-up explaining *what* was built, *why* it was built that 
 10. [React app: Customers, Ask, AI performance, Campaigns, Helpdesk, Agent Studio](docs/r3-r6-complete-app.md)
 11. [Product images, team copilot, topics, handoff rules, sales from AI chats](docs/r7-copilot-handoff-attribution.md)
 12. [Social listening: sources, prompt injection, and what real data taught us](docs/r8-social-listening.md)
+13. [A real product catalogue: choosing a dataset by its license, and cleaning community data](docs/r9-real-catalogue.md)
 
 ---
 
 ## Honest notes
 
-- **Demo data.** Customers, orders and tickets are generated (with realistic Indian names, cities, pincodes and planted
-  patterns for the ML to find). Product images are illustrations drawn in code.
+- **Real products, simulated shoppers.** The 69 products, their ingredient lists and photos are real (Open Beauty
+  Facts). Customers, orders and tickets are generated, with realistic Indian names, cities, pincodes and planted
+  patterns for the ML to find. Prices, stock and ratings are demo values. Not affiliated with any brand shown.
 - **Simulated campaign responses.** Campaign *statistics* are real; the customers' *responses* come from a simulator,
   and the results page says so.
 - **Free-tier model.** Replies take a few seconds and can hit rate limits; a fallback model answers when the main one
@@ -368,3 +376,10 @@ Every phase has a write-up explaining *what* was built, *why* it was built that 
   grounding needs a paid key; on the free tier the brief is written from the collected mentions.
 - **Rule-based topics and handoff rules** are deliberately simple and readable; misses show up as "Other" in the
   analytics instead of being hidden.
+
+## Credits
+
+Product data and photos: [Open Beauty Facts](https://world.openbeautyfacts.org) contributors. Data under the
+[Open Database License](https://opendatacommons.org/licenses/odbl/1-0/), photos under
+[CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/). Every product and its source:
+[kotler/seed/data/ATTRIBUTION.md](kotler/seed/data/ATTRIBUTION.md).

@@ -142,18 +142,29 @@ def widget() -> Response:
 
 @app.get("/store", response_class=HTMLResponse)
 def store_page() -> str:
-    products = db.query_df("SELECT id, name, category, price, mrp, rating, image_url FROM products "
+    products = db.query_df("SELECT id, name, category, price, mrp, rating, image_url, source_url FROM products "
                            "WHERE is_active = 1 AND stock > 0 ORDER BY rating DESC").to_dict("records")
     e = html.escape
+    real = any(isinstance(p.get("source_url"), str) for p in products)
+
+    def credit(p) -> str:
+        src = p.get("source_url")
+        return (f'<a class="src" href="{e(src)}" target="_blank" rel="noopener" title="Product data and photo: '
+                f'Open Beauty Facts contributors (ODbL / CC BY-SA)">source</a>') if isinstance(src, str) else ""
     cards = "".join(
         f"""<div class="p"><img src="{e(p['image_url'] or '')}" alt="{e(p['name'])}" loading="lazy">
-        <div class="body"><div class="cat">{e(p['category'].replace('_', ' '))}</div><div class="n">{e(p['name'])}</div>
-        <div class="pr"><b>₹{p['price']:,.0f}</b> <s>₹{p['mrp']:,.0f}</s> · ★ {p['rating']}</div>
+        <div class="body"><div class="cat">{e(p['category'].replace('_', ' '))}{credit(p)}</div><div class="n">{e(p['name'])}</div>
+        <div class="pr"><b>₹{p['price']:,.0f}</b>{f" <s>₹{p['mrp']:,.0f}</s>" if p['mrp'] > p['price'] else ""} · ★ {p['rating']}</div>
         <div class="row"><a class="buy" href="{e(shop.buy_link(p['id']))}">Buy</a>
         <button class="ask" data-q="Tell me about {e(p['name'])}. Is it right for my skin?">Ask</button></div></div></div>"""
         for p in products)
+    note = ('Real products: names, ingredients and photos from <a href="https://world.openbeautyfacts.org" '
+            'target="_blank" rel="noopener">Open Beauty Facts</a> contributors (data ODbL, photos CC BY-SA; '
+            '"source" links to each product). Prices, stock and ratings are demo values. Not affiliated with any '
+            'brand shown.' if real else "Demo data only. Product images are illustrations.")
     page = (WEB_DIR / "store.html").read_text()
-    return page.replace("{{BRAND}}", e(config.BRAND_NAME)).replace("{{PRODUCTS}}", cards)
+    return (page.replace("{{BRAND}}", e(config.BRAND_NAME)).replace("{{PRODUCTS}}", cards)
+            .replace("{{NOTE}}", note))
 
 
 def _checkout_page(content: str) -> HTMLResponse:

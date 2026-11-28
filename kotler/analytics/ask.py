@@ -69,7 +69,7 @@ BLOCKED = {
     ("ai_traces", "input"), ("ai_traces", "output"), ("ai_traces", "error"), ("ai_traces", "meta"),
 }
 
-PROMPT = """You are a data analyst for {brand}, an Indian D2C skincare brand. Write ONE SQLite query that answers
+PROMPT = """You are a data analyst for {brand}, an Indian online skincare store. Write ONE SQLite query that answers
 the question.
 
 Tables (only these exist for you):

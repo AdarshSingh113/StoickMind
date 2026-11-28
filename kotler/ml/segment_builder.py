@@ -61,7 +61,7 @@ COLUMNS = {
     "clv_12m": "predicted delivered spend over the next 12 months, ₹",
 }
 
-PROMPT = """You write SQLite queries for a skincare brand's marketing team.
+PROMPT = """You write SQLite queries for a skincare store's marketing team.
 Table `customer_features` (one row per customer) has exactly these columns:
 {columns}
 

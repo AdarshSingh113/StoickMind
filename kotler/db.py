@@ -46,7 +46,7 @@ def get_conn(db_path: Path | str | None = None) -> Iterator[sqlite3.Connection]:
 # Columns added after a table was first created. CREATE TABLE IF NOT EXISTS doesn't change an existing table, so
 # databases created by an older version get these with ALTER TABLE: a tiny, dependency-free "migration".
 MIGRATIONS = {
-    "products": {"image_url": "TEXT"},
+    "products": {"image_url": "TEXT", "brand": "TEXT", "source_url": "TEXT"},
     "orders": {"source": "TEXT NOT NULL DEFAULT 'store'", "ai_ref": "TEXT"},
     "agents": {"handoff_rules": "TEXT"},
 }
