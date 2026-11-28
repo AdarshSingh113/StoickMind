@@ -10,7 +10,10 @@ RUN npm run build
 
 FROM python:3.13-slim
 WORKDIR /app
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 KOTLER_PRODUCTION=1
+# Free plans give a fraction of one CPU: one thread per math library (more threads only fight over it: measured
+# 3x slower), and the ML models train in the background at start-up instead of on the first visit to Customers.
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 KOTLER_PRODUCTION=1 \
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 KOTLER_WARM_ML=1
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY kotler/ kotler/

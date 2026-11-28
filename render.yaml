@@ -1,0 +1,19 @@
+# Render Blueprint: one free web service built from the Dockerfile.
+# render.com → New → Blueprint → pick this repo. Render asks for the two secrets marked `sync: false`.
+# Free plan: sleeps after ~15 min idle (the next visit wakes it in under a minute) and the disk is temporary,
+# so the demo database is rebuilt fresh (real catalogue) whenever the service restarts.
+services:
+  - type: web
+    name: kotler-ai
+    runtime: docker
+    plan: free
+    region: singapore          # closest Render region to India
+    healthCheckPath: /health
+    autoDeploy: true           # every push to the branch redeploys
+    envVars:
+      - key: KOTLER_ADMIN_PASSWORD   # dashboard login; required in production
+        sync: false
+      - key: GEMINI_API_KEY          # AI replies; use a free-tier key with no billing attached
+        sync: false
+      - key: KOTLER_SECRET_KEY       # signs login cookies and Buy links
+        generateValue: true

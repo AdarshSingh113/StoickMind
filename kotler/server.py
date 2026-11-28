@@ -26,6 +26,7 @@ from __future__ import annotations
 import html
 import os
 import re
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -51,6 +52,8 @@ async def lifespan(_app: FastAPI):
     if os.environ.get("KOTLER_LISTENING_SCHEDULER", "on") != "off":
         from kotler.listening.runner import start_scheduler
         start_scheduler()     # only scans when "every N hours" is set on the Listening page
+    if os.environ.get("KOTLER_WARM_ML") == "1":      # set in the Dockerfile
+        threading.Thread(target=warm_ml, daemon=True, name="warm-ml").start()
     yield
 
 
@@ -58,6 +61,19 @@ def startup() -> None:
     """Make sure a database with the schema and built-in agents exists before the first request."""
     from kotler.bootstrap import prepare
     prepare()
+
+
+def warm_ml() -> None:
+    """Train the ML models in the background right after start-up.
+
+    A free hosting plan starts from an empty disk after every sleep, and has a tenth of a CPU: training then takes
+    about a minute and a half. Started here, it's usually done before a visitor reaches Customers; without it, that
+    first visitor waited for it. Requests that need the models meanwhile wait on the same lock, never train twice."""
+    from kotler.api.common import ensure_ml
+    try:
+        ensure_ml()
+    except Exception as e:     # never takes the server down: the first request that needs the models tries again
+        print(f"ML warm-up failed: {e}")
 
 
 app = FastAPI(title="Kotler AI", description="Channels and chat API for Kotler AI agents.", version="0.7.0",

@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import json
+import threading
 from datetime import datetime, timedelta
 
 import pytest
@@ -222,6 +223,24 @@ def test_health_store_widget(client):
     page = client.get("/store").text
     assert "Ask our assistant" in page and '<script src="/widget.js"' in page
     assert "textContent" in client.get("/widget.js").text
+
+
+def test_ml_warm_up_starts_with_the_server_and_never_crashes_it(monkeypatch):
+    """KOTLER_WARM_ML=1 (set in the Dockerfile): the ML models train in the background at start-up, so the first
+    visitor to Customers on a freshly woken free server doesn't wait for training."""
+    from kotler import server
+    from kotler.api import common
+    calls = []
+    monkeypatch.setattr(common, "ensure_ml", lambda: calls.append("trained"))
+    monkeypatch.setenv("KOTLER_WARM_ML", "1")
+    monkeypatch.setenv("KOTLER_LISTENING_SCHEDULER", "off")
+    with TestClient(server.app) as c:             # `with` runs the start-up code
+        assert c.get("/health").json()["ok"]
+    for t in [t for t in threading.enumerate() if t.name == "warm-ml"]:
+        t.join(5)
+    assert calls == ["trained"]
+    monkeypatch.setattr(common, "ensure_ml", lambda: 1 / 0)
+    server.warm_ml()                               # a failure is printed, never raised
 
 
 def test_web_chat_api(client):

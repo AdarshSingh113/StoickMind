@@ -71,10 +71,23 @@ Same machine, same database: the dashboard sees every conversation. Codespaces s
 
 ## Option C: Render free web service (always-on URL)
 
-1. render.com → **New → Web Service** → connect the repo → Render detects the **Dockerfile**: choose it.
-   (The image builds the React app with Node, then serves everything from Python.)
-2. Add the secrets above under **Environment**, at least `KOTLER_ADMIN_PASSWORD` and `GEMINI_API_KEY`.
-3. Open `https://YOUR-APP.onrender.com`, log in.
+1. render.com → sign up with GitHub → **New → Blueprint** → pick this repo. Render reads `render.yaml`
+   (free plan, Singapore region, Dockerfile) and asks for two secrets: `KOTLER_ADMIN_PASSWORD` and
+   `GEMINI_API_KEY`. (Or: **New → Web Service**, choose the Dockerfile, and add the secrets under **Environment**.)
+   The image builds the React app with Node, then serves everything from Python.
+2. The first build takes about 10 minutes. On first start the server creates the demo database itself.
+3. Open `https://kotler-ai.onrender.com` (Render shows the exact address), log in.
+
+**Sharing it publicly (LinkedIn, CV):**
+
+- Share the landing page and the demo store (`/store`): they need no login.
+- For the dashboard, share a demo password, not one you use anywhere else. Anyone with it can use the dashboard,
+  but the data is demo data and resets whenever the service restarts.
+- Use a Gemini key from a free-tier project with **no billing** attached: the worst a stranger can do is use up
+  its daily quota, never cost you money.
+- Don't add Telegram or WhatsApp secrets to the public demo.
+- Optional: a free uptime monitor (e.g. UptimeRobot) opening `/health` every 10 minutes keeps it awake. One
+  service running all month fits in Render's 750 free hours.
 
 4. Point Telegram (`set-webhook`) and Meta (webhook URL `https://YOUR-APP.onrender.com/webhooks/whatsapp`,
    verify token = `WHATSAPP_VERIFY_TOKEN`, subscribe to **messages**) at it.
@@ -82,6 +95,12 @@ Same machine, same database: the dashboard sees every conversation. Codespaces s
 GitHub Actions builds this exact image on every push and runs it like Render's free plan (512 MB of memory,
 production mode): app, store, widget, login rules and ML training are checked inside the real container. Measured:
 about 176 MB of memory after training, image 1.16 GB on disk.
+
+**Speed on the free plan** (measured with the same limit, a tenth of one CPU): the server is up about 15 s after it
+starts; landing page, store and overview answer in about a second. The ML models (churn, value, COD risk) train in
+the background at start-up, about 90 s, so right after a wake-up the Customers page can take up to a minute. Two
+settings in the Dockerfile made this work: one thread per math library (`OMP_NUM_THREADS=1`; with more threads the
+first Customers visit took 260 s) and `KOTLER_WARM_ML=1` (train at start-up, not on the first visit).
 
 Limits of the free plan: it sleeps after ~15 min idle (the first message wakes it, ~30 s; Telegram retries, and
 our de-duplication makes retries harmless), and its disk is **temporary**, so the SQLite file resets on redeploy.

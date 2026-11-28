@@ -228,7 +228,9 @@ docker run -p 8000:8000 -e KOTLER_ADMIN_PASSWORD=choose-one -e GEMINI_API_KEY=yo
 **GitHub Codespaces:** open the repo in a Codespace, add `GEMINI_API_KEY` (and `TELEGRAM_BOT_TOKEN`) as Codespaces
 secrets, then run the commands above.
 
-**Free hosting (Render):** see [docs/deploy.md](docs/deploy.md).
+**Free hosting (Render):** [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AdarshSingh113/StoickMind)
+Uses [render.yaml](render.yaml): Render asks for a dashboard password and a Gemini key, then builds the Dockerfile.
+Details and limits in [docs/deploy.md](docs/deploy.md).
 
 **Social listening from the command line:** `python -m kotler.listening scan` (one scan),
 `python -m kotler.listening watch --every 6` (forever), `python -m kotler.listening brief`.
