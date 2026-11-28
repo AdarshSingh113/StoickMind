@@ -30,7 +30,7 @@ venv/
 .pytest_cache/
 
 # Generated data (recreate with: python -m kotler.seed.generate)
-data/
+/data/
 
 # Secrets
 .streamlit/secrets.toml

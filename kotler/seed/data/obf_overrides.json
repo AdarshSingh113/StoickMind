@@ -1,0 +1,11 @@
+{
+  "_why": "Photos reviewed by a person. Community photos are sometimes sideways or unusable; these fixes are applied by kotler.seed.obf.",
+  "rotate": {
+    "4005800137556": 90,
+    "50064861": 180
+  },
+  "exclude": {
+    "4305615838311": "photo shows only the side of the box",
+    "8684180515114": "blurry photo"
+  }
+}
