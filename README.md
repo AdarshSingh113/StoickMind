@@ -36,7 +36,7 @@ All taken from the running app with real Gemini answers (nothing mocked).
 
 | | |
 |---|---|
-| **Demo store + chat:** Hinglish question, product cards with Buy buttons<br>![Store chat](docs/images/02-store-chat.jpg) | **Overview:** revenue, insights, operations and sales from AI chats<br>![Overview](docs/images/03-overview.jpg) |
+| **Demo store + chat:** real products and photos; answers come with product cards and Buy buttons<br>![Store chat](docs/images/02-store-chat.jpg) | **Overview:** revenue, insights, operations and sales from AI chats<br>![Overview](docs/images/03-overview.jpg) |
 | **Inbox copilot:** AI summary, suggested reply grounded in real orders<br>![Inbox copilot](docs/images/04-inbox-copilot.jpg) | **Customer 360:** ML scores, behaviour, "bought via AI chat"<br>![Customer 360](docs/images/05-customer-360.jpg) |
 | **Campaign results:** A/B vs holdout, confidence ranges, honest verdict<br>![Campaign results](docs/images/06-campaign-results.jpg) | **AI performance:** topics and share handled fully by AI<br>![AI performance](docs/images/07-ai-performance.jpg) |
 | **Agent Studio:** handoff rules and what the agent can see and change<br>![Agent Studio](docs/images/08-agent-studio.jpg) | **Ask your data:** plain English to checked SQL, chart and summary<br>![Ask your data](docs/images/09-ask-your-data.jpg) |
@@ -185,8 +185,9 @@ Evaluation suites run the real agents on **Gemini** and check outcomes in the da
 | Helpdesk (`kotler.evals.helpdesk`) | **14 / 14** | order really cancelled / kept, refund raised only within policy, escalated when required, no data leak to other customers, coupon ≤ 10%, LLM-judged quality |
 | Ask your data (`kotler.evals.ask_data`) | **12 / 12** | the SQL result matches the gold answer |
 
-After the handoff rules were added, the affected cases were re-run on Gemini and still pass. Results are saved and
-shown on **AI performance → Evals**, with diffs between runs.
+After the handoff rules were added, the affected cases were re-run on Gemini and still pass. After the switch to the
+**real catalogue**, the shopping suite was run again on it: 26 / 26 (9 cases hit Gemini "high demand" errors on the
+first run and passed when re-run). Results are saved and shown on **AI performance → Evals**, with diffs between runs.
 
 ---
 

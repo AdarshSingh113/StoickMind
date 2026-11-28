@@ -93,7 +93,7 @@ def analyze(campaign_id: int, margin: float = 0.45, message_cost: float = 0.80) 
     if pa < 0.05:
         winner = "A" if g.loc["A", "rate"] > g.loc["B", "rate"] else "B"
     needed = sample_size_per_group(max(ctrl.rate, 0.01), 0.3)
-    return {
+    return _plain({
         "groups": g.reset_index(), "treated_rate": rate_t, "control_rate": float(ctrl.rate),
         "abs_uplift": abs_uplift, "rel_uplift": abs_uplift / ctrl.rate if ctrl.rate else None, "z": z, "p_value": p,
         "significant": p < 0.05 and abs_uplift > 0, "naive_orders": kt, "incremental_orders": inc_orders,
@@ -101,7 +101,15 @@ def analyze(campaign_id: int, margin: float = 0.45, message_cost: float = 0.80) 
         "net_profit": profit, "roi": profit / costs if costs else None,
         "ab": {"z": za, "p_value": pa, "winner": winner}, "sample_size_needed_per_group": needed,
         "control_size": int(ctrl.customers),
-    }
+    })
+
+
+def _plain(v):
+    """numpy numbers -> Python numbers, so the result goes straight to JSON. (`p < 0.05 and uplift > 0` is a numpy
+    bool when the first part is true: the API crashed on exactly the campaigns that worked.)"""
+    if isinstance(v, dict):
+        return {k: _plain(x) for k, x in v.items()}
+    return v.item() if type(v).__module__ == "numpy" and hasattr(v, "item") else v
 
 
 def verdict(r: dict) -> str:

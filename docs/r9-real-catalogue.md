@@ -70,4 +70,15 @@ test built from the real example that needed it (`tests/test_real_catalog.py`).
 - The store shows each product's source link and a credit line; prompts now call Glow & Co. an online skincare
   **store** (it sells other brands).
 
+---
+
+## 5. Checked on the real catalogue
+
+- **Real-model eval:** the shopping + skin-quiz suite ran on Gemini against the real products: 26 / 26. (9 cases hit
+  Google's "high demand" errors on the first run and passed when re-run.)
+- **Screenshots and tour** were retaken on a fresh real-catalogue database with real chats and a real campaign.
+- **A bug it found:** the campaign results page crashed (500) on a campaign that *worked*. `p < 0.05 and uplift > 0`
+  returns a numpy bool when the first part is true, and the API can't turn that into JSON. The old demo campaigns
+  were never significant, so it never showed. The statistics now return plain Python numbers, and the test checks it.
+
 Not affiliated with any brand shown.

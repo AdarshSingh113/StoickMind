@@ -154,7 +154,7 @@ export function CampaignDetail() {
           <span className={i <= step ? "font-semibold" : "text-muted-foreground"}>{s}</span>{i < 2 && <span className="mx-1 h-px w-8 bg-border" />}</div>))}</div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Group A" value={num(g.A ?? 0)} hint="variant A" /><Stat label="Group B" value={num(g.B ?? 0)} hint="variant B" />
-        <Stat label="Holdout (not messaged)" value={num(g.control ?? 0)} hint="the baseline" /><Stat label="Excluded by guardrails" value={num(g.excluded ?? 0)} hint={q.data.exclusions.map((e) => `${e.customers} ${e.reason}`).join(" · ") || "none"} />
+        <Stat label="Holdout (not messaged)" value={num(g.control ?? 0)} hint="the baseline" /><Stat label="Excluded by guardrails" value={num(g.excluded ?? 0)} hint={q.data.exclusions.map((e) => `${e.reason} (${e.customers})`).join(" · ") || "none"} />
       </div>
       {r && <ResultsView r={r} />}
       {!r && step === 1 && <Card className="p-5 text-[13.5px] text-muted-foreground"><BarChart3 className="mr-2 inline size-4 text-primary" />Sent. Click <b>Measure results</b> to simulate 14 days of customer responses (simulated customers: the statistics are real, the people aren't).</Card>}

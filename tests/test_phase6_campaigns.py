@@ -206,6 +206,7 @@ def test_stats_rediscover_the_simulators_hidden_lift():
     assert r["naive_orders"] > r["incremental_orders"] > 0          # naive attribution overstates
     assert r["ab"]["winner"] is None                                 # identical variants: no false winner
     assert r["discount_cost"] == 0
+    json.dumps({k: v for k, v in r.items() if k != "groups"})       # plain Python: a winning campaign used to 500
 
 
 def test_small_campaign_is_called_inconclusive():
